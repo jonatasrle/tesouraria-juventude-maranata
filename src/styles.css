@@ -50,3 +50,7 @@ tr.transaction-selected,tr.transaction-selected:hover{background:#fff4ee}
 .suggestion-list>button{display:block;flex-shrink:0;width:100%;padding:10px;text-align:left;font-size:12px;font-weight:400;line-height:1.5;border-radius:5px;overflow-wrap:anywhere;color:#2f3743}
 .suggestion-list>button:hover,.suggestion-list>button.active{background:#fff0e7;color:var(--navy)}
 @media(max-width:760px){.selection-summary{padding:17px}.selection-summary dl{gap:18px}.selection-summary dd{font-size:18px}.selection-summary-head{align-items:flex-start}.selection-hint{padding:14px 17px}}
+
+/* Let the summary stick to the viewport; the table keeps its own horizontal scrolling. */
+.transactions-panel{overflow:visible}
+.transactions-panel .selection-summary{position:sticky;bottom:0;z-index:15;max-height:42vh;max-height:42dvh;overflow-y:auto;border-radius:0 0 10px 10px;box-shadow:0 -6px 22px #13203314;padding-bottom:max(20px,env(safe-area-inset-bottom))}

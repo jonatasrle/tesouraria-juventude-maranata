@@ -92,7 +92,7 @@ function Transactions({base,onEdit,onAdd}){
  const totals=useMemo(()=>summarizeSelection(rows,selectedIds),[rows,selectedIds]);
  function changeFilter(key,value){setFilters(f=>({...f,[key]:value}));setPage(1);setSelectedIds(new Set())}
  function select(ids,checked){setSelectedIds(previous=>toggleSelection(previous,ids,checked))}
- return <section className="panel"><div className="filters">
+ return <section className="panel transactions-panel"><div className="filters">
   <label className="search-field"><Search size={17}/><input aria-label="Buscar lançamentos" placeholder="Buscar descrição, pessoa ou ID…" value={filters.q} onChange={e=>changeFilter('q',e.target.value)}/></label>
   <select aria-label="Tipo" value={filters.type} onChange={e=>changeFilter('type',e.target.value)}><option value="">Todos os tipos</option>{['Entrada','Saída','Transferência'].map(v=><option key={v}>{v}</option>)}</select>
   <select aria-label="Situação" value={filters.status} onChange={e=>changeFilter('status',e.target.value)}><option value="">Todas as situações</option>{['Confirmado','Previsto','Cancelado'].map(v=><option key={v}>{v}</option>)}</select>
