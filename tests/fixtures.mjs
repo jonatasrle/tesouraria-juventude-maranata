@@ -1,0 +1,3 @@
+import {emptyBase,normalize} from '../src/domain.mjs';
+export function fixture(){const b=emptyBase();b.accounts=[{id:'a',name:'Banco',initialBalance:100,openingDate:'2026-01-01',active:true},{id:'b',name:'Caixa',initialBalance:20,openingDate:'2026-01-01',active:true}];b.categories=[{id:'entrada',name:'Ofertas',type:'Entrada',active:true},{id:'saida',name:'Materiais',type:'Saída',active:true}];return b;}
+export function tx(fields={}){return normalize('transactions',{id:'t1',type:'Entrada',categoryId:'entrada',description:'Oferta',amount:50,status:'Confirmado',accountId:'a',date:'2026-02-01',dueDate:'2026-02-01',...fields});}
