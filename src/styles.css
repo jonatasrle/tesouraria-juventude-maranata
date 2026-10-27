@@ -54,3 +54,4 @@ tr.transaction-selected,tr.transaction-selected:hover{background:#fff4ee}
 /* Let the summary stick to the viewport; the table keeps its own horizontal scrolling. */
 .transactions-panel{overflow:visible}
 .transactions-panel .selection-summary{position:sticky;bottom:0;z-index:15;max-height:42vh;max-height:42dvh;overflow-y:auto;border-radius:0 0 10px 10px;box-shadow:0 -6px 22px #13203314;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.event-period-note{display:block;margin:0 0 16px;padding:8px 10px;border-left:2px solid var(--orange);border-radius:4px;background:#fff4ee;font-size:11px;line-height:1.6;color:#735442}
