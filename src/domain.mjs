@@ -11,6 +11,7 @@ export const emptyBase=()=>Object.fromEntries(Object.keys(schemas).map(k=>[k,[]]
 export const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);
 export const cents=v=>Math.round((Number(v)||0)*100);
 export const isoToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+export function eventReferenceDate(row,fallback=''){if(row.date)return row.date;const timestamp=row.createdAt?Date.parse(row.createdAt):NaN;return Number.isNaN(timestamp)?fallback:new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(timestamp));}
 export function validDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;}
 const amountFields=new Set(['amount','initialBalance','target','budget']);
 export function normalize(entity,input){
@@ -55,7 +56,7 @@ export function report(base,from,to){
  const monthKeys=[];let d=new Date(from+'T12:00:00Z');d.setUTCDate(1);while(d.toISOString().slice(0,10)<=to&&monthKeys.length<120){monthKeys.push(d.toISOString().slice(0,7));d.setUTCMonth(d.getUTCMonth()+1)}
  const series=monthKeys.map(month=>({month,income:sum(filtered.filter(t=>t.date.startsWith(month)),'Entrada')/100,expense:sum(filtered.filter(t=>t.date.startsWith(month)),'Saída')/100}));
  const eventMovements=new Map();for(const t of filtered){if(t.eventId&&['Entrada','Saída'].includes(t.type)){const ts=eventMovements.get(t.eventId)||[];ts.push(t);eventMovements.set(t.eventId,ts)}}
- const events=base.events.filter(e=>e.active).flatMap(e=>{const ts=eventMovements.get(e.id)||[],dateInPeriod=Boolean(e.date)&&e.date>=from&&e.date<=to;if(!dateInPeriod&&!ts.length)return[];return[{id:e.id,name:e.name,date:e.date,target:e.target,budget:e.budget,outsidePeriod:!dateInPeriod,income:sum(ts,'Entrada')/100,expense:sum(ts,'Saída')/100}]});
+ const events=base.events.filter(e=>e.active).flatMap(e=>{const ts=eventMovements.get(e.id)||[],eventDate=eventReferenceDate(e),dateInPeriod=Boolean(eventDate)&&eventDate>=from&&eventDate<=to;if(!dateInPeriod&&!ts.length)return[];return[{id:e.id,name:e.name,date:e.date,target:e.target,budget:e.budget,outsidePeriod:!dateInPeriod,income:sum(ts,'Entrada')/100,expense:sum(ts,'Saída')/100}]});
  const budgets=base.budgets.filter(b=>b.active&&b.month>=from.slice(0,7)&&b.month<=to.slice(0,7)).map(b=>{const c=base.categories.find(c=>c.id===b.categoryId);const actual=sum(filtered.filter(t=>t.categoryId===b.categoryId&&t.date.startsWith(b.month)),c?.type)/100;return{id:b.id,month:b.month,name:c?.name||'Categoria',type:c?.type,amount:b.amount,actual}});
  const pending=base.transactions.filter(t=>t.status==='Previsto'&&t.dueDate>=from&&t.dueDate<=to);const reimb=base.reimbursements.filter(r=>['Solicitado','Aprovado'].includes(r.status)&&!all.some(t=>t.reimbursementId===r.id));
  return{from,to,income:income/100,expense:expense/100,result:(income-expense)/100,balance:accounts.reduce((s,a)=>s+cents(a.balance),0)/100,accounts,categories,series,events,budgets,count:filtered.filter(t=>t.type!=='Transferência').length,pendingIncome:sum(pending,'Entrada')/100,pendingExpense:sum(pending,'Saída')/100,pendingReimbursements:reimb.reduce((s,r)=>s+cents(r.amount),0)/100};
@@ -67,3 +68,4 @@ export function planImport(current,incoming,mode='missing',makeId=newId){
  for(const entity of Object.keys(schemas)){const seen=new Set();for(const raw of incoming[entity]||[]){const row=normalize(entity,raw);if(!row.id)row.id=makeId();if(seen.has(row.id))errors.push(`${schemas[entity].label}: ID ${row.id} repetido no arquivo.`);seen.add(row.id);const existing=current[entity].find(r=>r.id===row.id);if(!existing){candidate[entity].push(row);changes.push({entity,row,kind:'created'});stats.created++;}else if(JSON.stringify(normalize(entity,existing))===JSON.stringify(row)){stats.unchanged++;}else if(mode==='missing'){stats.skipped++;}else{Object.assign(candidate[entity].find(r=>r.id===row.id),row);changes.push({entity,row,kind:'updated',before:existing});stats.updated++;}}}
  return{candidate,changes,stats,errors:[...errors,...validateBase(candidate)]};
 }
+
